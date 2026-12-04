@@ -1,8 +1,21 @@
-from unittest.mock import Mock
+from unittest.mock import Mock, ANY
 from llm_practice import ask_ai
+from openai import OpenAI
 
-fake_client = Mock()
+fake_client = Mock(spec=OpenAI)
 
-fake_client.responses.create.return_value.output_text = "Киев"
+fake_client.responses.create.return_value.output_text = (
+    '{"success": true, "result": 10, "message": "5 + 5 = 10"}'
+)
 
-assert ask_ai(fake_client, "Какая столица Украины?") == "Киев"
+assert ask_ai(fake_client, "Сколько будет 5 + 5?") == {
+    "success": True,
+    "result": 10,
+    "message": "5 + 5 = 10"
+}
+
+fake_client.responses.create.assert_called_once_with(
+    model="gpt-5-mini",
+    instructions=ANY,
+    input="Сколько будет 5 + 5?"
+)
