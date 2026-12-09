@@ -2,11 +2,8 @@ import os
 import json
 from openai import OpenAI
 
-def ask_ai(
-    client: OpenAI,
-    prompt: str, 
-    model: str = "gpt-5-mini"
-) -> dict:
+
+def ask_ai(client: OpenAI, prompt: str, model: str = "gpt-5-mini") -> dict:
     response = client.responses.create(
         model=model,
         instructions="""Ты помощник по арифметике.
@@ -16,10 +13,22 @@ def ask_ai(
         success — успешность выполнения задачи
         result — числовой результат или null
         message — текстовое пояснение""",
-        input=prompt
+        input=prompt,
     )
 
-    return json.loads(response.output_text)
+    answer = json.loads(response.output_text)
+
+    if not isinstance(answer, dict):
+        raise ValueError("Не верный тип данных")
+
+    if not set(["success", "result", "message"]).issubset(answer):
+        raise ValueError("Не верные ключи данных ответа")
+
+    if not isinstance(answer["success"], bool):
+        raise ValueError("Не верный тип значения ключа success ответа")
+
+    return answer
+
 
 if __name__ == "__main__":
     api_key = os.getenv("OPENAI_API_KEY")
