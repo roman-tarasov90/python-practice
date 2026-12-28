@@ -1,6 +1,10 @@
 import os
 import json
 from openai import OpenAI
+from microsoft_llm_practice import validate_response
+
+with open("response_schema.json", "r", encoding="utf-8") as f:
+    schema = json.load(f)
 
 
 def ask_ai(client: OpenAI, prompt: str, model: str = "gpt-5-mini") -> dict:
@@ -14,18 +18,20 @@ def ask_ai(client: OpenAI, prompt: str, model: str = "gpt-5-mini") -> dict:
         result — числовой результат или null
         message — текстовое пояснение""",
         input=prompt,
+        text={
+            "format": {
+                "type": "json_schema",
+                "name": "response_card",
+                "schema": schema,
+                "strict": True,
+            }
+        },
     )
 
+    if not validate_response(response.output_text):
+        raise ValueError("Ответ модели не прошёл проверку")
+
     answer = json.loads(response.output_text)
-
-    if not isinstance(answer, dict):
-        raise ValueError("Не верный тип данных")
-
-    if not set(["success", "result", "message"]).issubset(answer):
-        raise ValueError("Не верные ключи данных ответа")
-
-    if not isinstance(answer["success"], bool):
-        raise ValueError("Не верный тип значения ключа success ответа")
 
     return answer
 

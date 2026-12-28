@@ -1,0 +1,10 @@
+{
+    "type": "object",
+    "properties": {
+        "success": {"type": "boolean"},
+        "result": {"type": ["number", "null"]},
+        "message": {"type": "string"}
+    },
+    "required": ["success", "result", "message"],
+    "additionalProperties": false
+}
