@@ -1,6 +1,5 @@
 import json
 
-
 def validate_result(value) -> bool:
     return isinstance(value, (int, type(None), float)) and not isinstance(value, bool)
 
@@ -16,37 +15,26 @@ def parse_response(response: str):
         return None
 
 
-def validate_response(response: str) -> bool:
+def validate_response(response: str):
     data = parse_response(response)
     keys = ["success", "result", "message"]
     if not isinstance(data, dict):
-        return False
+        raise ValueError("Неверный тип данных ответа")
     
     if not all(k in data for k in keys):
-        return False
+        raise ValueError("Ответ содержит не все ключи")
     
     if not type(data["success"]) == bool:
-        return False
+        raise ValueError("Неверный тип данных значения ключа success")
     
     if not validate_result(data["result"]):
-        return False
+        raise ValueError("Неверный формат результата")
     
     if not validate_message(data["message"]):
-        return False
+        raise ValueError("Сообщение не текстовое")
 
     if data["success"] is True and data["result"] is None:
-        return False
+        raise ValueError("Успешный ответ не может существовать при отсутствующем результате")
 
     if data["success"] is False and data["result"] is not None:
-        return False
-
-    return True
-
-assert validate_response('{"success": true, "result": 42, "message": "OK"}') is True
-assert validate_response('{"succes": true, "result": 42, "message": "OK"}') is False
-assert validate_response('{"success": true, "result": true, "message": "OK"}') is False
-
-assert validate_response('{"success": true, "result": 0, "message": "OK"}') is True
-assert validate_response('{"success": true, "result": null, "message": "OK"}') is False
-assert validate_response('{"success": false, "result": null, "message": "OK"}') is True
-assert validate_response('{"success": false, "result": 0, "message": "OK"}') is False
+        raise ValueError("Успешный результат не может существовать при неуспешном ответе")

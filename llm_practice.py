@@ -28,8 +28,7 @@ def ask_ai(client: OpenAI, prompt: str, model: str = "gpt-5-mini") -> dict:
         },
     )
 
-    if not validate_response(response.output_text):
-        raise ValueError("Ответ модели не прошёл проверку")
+    validate_response(response.output_text)
 
     answer = json.loads(response.output_text)
 
