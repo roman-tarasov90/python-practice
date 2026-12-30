@@ -2,6 +2,7 @@ from unittest.mock import Mock, ANY
 from llm_practice import ask_ai
 from openai import OpenAI
 import json
+import pytest
 
 with open("response_schema.json", "r", encoding="utf-8") as f:
     schema = json.load(f)
@@ -31,3 +32,13 @@ fake_client.responses.create.assert_called_once_with(
         }
     },
 )
+
+def test_bad_client():
+    bad_client = Mock(spec=OpenAI)
+    bad_client.responses.create.return_value.output_text = (
+        '{"success": true, "result": null, "message": "OK"}'
+    )
+    
+    with pytest.raises(ValueError, match="результате"):
+        ask_ai(bad_client, "Сколько лепестков у банана?")
+            
